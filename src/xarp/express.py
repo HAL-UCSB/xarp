@@ -37,8 +37,6 @@ from xarp.commands.sensing import (
     HeadCommand,
     HandsCommand,
     ControllersCommand,
-    RecordAudioCommand,
-    AudioControlCommand,
     DepthCommand,
     VirtualImageCommand,
 )
@@ -146,30 +144,6 @@ class AsyncXR:
         await self._execute_none(PassthroughCommand(transparency=transparency))
 
     # ---- SENSING (SINGLE) ----
-
-    async def record_audio(self, seconds: int = 5) -> bytes:
-        """Record 1–10 whole seconds from the connected headset as PCM WAV bytes."""
-        return await self._execute_single(RecordAudioCommand(seconds=seconds))
-
-    async def start_recording(self) -> None:
-        """Start a microphone take with up to 10 seconds of captured audio."""
-        await self._execute_single(AudioControlCommand(action="start"))
-
-    async def toggle_recording(self) -> None:
-        """Start, pause, or resume based on the headset's current state."""
-        await self._execute_single(AudioControlCommand(action="toggle"))
-
-    async def pause_recording(self) -> None:
-        """Pause the take and retain the audio captured so far."""
-        await self._execute_single(AudioControlCommand(action="pause"))
-
-    async def resume_recording(self) -> None:
-        """Resume a paused take without adding silence for the pause."""
-        await self._execute_single(AudioControlCommand(action="resume"))
-
-    async def stop_recording(self) -> bytes:
-        """Finish the take and return the captured PCM WAV bytes."""
-        return await self._execute_single(AudioControlCommand(action="stop"))
 
     async def image(self) -> ImageAsset:
         """Captures one RGB image of the physical environment.
@@ -487,25 +461,6 @@ class SyncXR(AsyncXR):
         return self._sync(super().passthrough(transparency=transparency))
 
     # ---- SENSING (SINGLE) ----
-    def record_audio(self, seconds: int = 5) -> bytes:
-        """Record 1–10 whole seconds from the connected headset as PCM WAV bytes."""
-        return self._sync(super().record_audio(seconds))
-
-    def start_recording(self) -> None:
-        self._sync(super().start_recording())
-
-    def toggle_recording(self) -> None:
-        self._sync(super().toggle_recording())
-
-    def pause_recording(self) -> None:
-        self._sync(super().pause_recording())
-
-    def resume_recording(self) -> None:
-        self._sync(super().resume_recording())
-
-    def stop_recording(self) -> bytes:
-        return self._sync(super().stop_recording())
-
     def image(self) -> ImageAsset:
         return self._sync(super().image())
 
