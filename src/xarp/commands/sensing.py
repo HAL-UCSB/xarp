@@ -165,3 +165,31 @@ class ControllersCommand(Command):
 
     def validate_response_value(self, value: Any) -> Controllers:
         return Controllers.model_validate(value)
+
+
+class RecordAudioCommand(Command):
+    """Record a bounded microphone clip and return its WAV bytes."""
+
+    cmd: Literal["record_audio"] = Field(default="record_audio", frozen=True)
+    seconds: int = Field(default=5, strict=True, ge=1, le=10)
+
+    def validate_response_value(self, value: Any) -> bytes:
+        return _validate_wav(value)
+
+
+class AudioControlCommand(Command):
+    cmd: Literal["record_audio"] = Field(default="record_audio", frozen=True)
+    action: Literal["start", "pause", "resume", "stop", "toggle"]
+
+    def validate_response_value(self, value: Any) -> bytes | None:
+        if self.action == "stop":
+            return _validate_wav(value)
+        if value is not None:
+            raise ValueError("Expected an empty recording control response.")
+        return None
+
+
+def _validate_wav(value: Any) -> bytes:
+    if not isinstance(value, bytes) or len(value) < 44 or value[:4] != b"RIFF" or value[8:12] != b"WAVE":
+        raise ValueError("Expected PCM WAV bytes from the headset.")
+    return value
