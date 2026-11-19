@@ -20,13 +20,20 @@ from xarp.spatial import Vector3
 
 
 def app(xr: SyncXR, *args, **kwargs) -> None:
-    left = Element(key="controller_input_left", asset=DefaultAssets.sphere())
-    right = Element(key="controller_input_right", asset=DefaultAssets.sphere())
+    xr.destroy_element(all_elements=True)
+    # The indicators sit at the grip, where the user's real hands can cover them.
+    left = Element(key="controller_input_left", asset=DefaultAssets.sphere(), occlusion=False)
+    right = Element(key="controller_input_right", asset=DefaultAssets.sphere(), occlusion=False)
 
     stream = xr.sense(controllers=True)
+    last_tracking = None
     try:
         for frame in stream:
             controllers = frame["controllers"]
+            tracking = (controllers.left is not None, controllers.right is not None)
+            if tracking != last_tracking:
+                print(f"Controller poses available: left={tracking[0]}, right={tracking[1]}", flush=True)
+                last_tracking = tracking
             for state, sphere, primary_color, secondary_color in (
                 (controllers.left, left, colors.RED, colors.YELLOW),
                 (controllers.right, right, colors.GREEN, colors.BLUE),
