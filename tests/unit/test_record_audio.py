@@ -18,13 +18,15 @@ class TestRecordAudio(unittest.IsolatedAsyncioTestCase):
     async def test_controller_demo_saves_multiple_takes(self):
         async def sense(**options):
             self.assertEqual(options, {"controllers": True})
-            for trigger, b in (
-                (1, False), (1, False), (0, False), (1, False),
-                (0, False), (1, False), (0, True), (0, True),
-                (1, False), (0, True),
+            for trigger, b, a in (
+                (0, False, True), (1, False, False), (1, False, False),
+                (0, False, False), (1, False, False), (0, False, False),
+                (1, False, False), (0, True, False), (0, True, False),
+                (0, False, True), (0, False, True), (1, False, False),
+                (0, True, False), (0, False, True),
             ):
                 yield {"controllers": Controllers.model_validate({"right": {
-                    "pose": {}, "trigger": trigger, "buttons": {"secondary": b},
+                    "pose": {}, "trigger": trigger, "buttons": {"secondary": b, "primary": a},
                 }})}
 
         xr = AsyncMock(spec=AsyncXR)
@@ -39,8 +41,10 @@ class TestRecordAudio(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual([call[0] for call in xr.mock_calls if call[0] != "write"], [
             "toggle_recording", "toggle_recording", "toggle_recording", "stop_recording",
-            "toggle_recording", "stop_recording",
+            "update", "toggle_recording", "stop_recording", "update",
         ])
+        self.assertEqual([call.args[0].asset.raw for call in xr.update.await_args_list],
+                         [b"first take", b"second take"])
 
     async def test_manual_recording_commands(self):
         actions = []
