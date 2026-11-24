@@ -18,6 +18,8 @@ class TestControllers(unittest.TestCase):
         self.assertEqual(controller.thumbstick, Vector2.zero())
         self.assertFalse(controller.buttons.primary)
         self.assertFalse(controller.buttons.secondary)
+        self.assertFalse(controller.buttons.thumbstick_click)
+        self.assertFalse(controller.buttons.menu)
 
     def test_parse_representative_payload_and_round_trip(self):
         payload = {
@@ -26,7 +28,8 @@ class TestControllers(unittest.TestCase):
                                "rotation": [0, 0, 0, 1]},
                       "trigger": 0.8, "grip": 0.5,
                       "thumbstick": [-1, 1],
-                      "buttons": {"primary": False, "secondary": True}},
+                      "buttons": {"primary": False, "secondary": True,
+                                  "thumbstick_click": True, "menu": False}},
         }
         controllers = Controllers.model_validate(payload)
         self.assertIsNone(controllers.left)
