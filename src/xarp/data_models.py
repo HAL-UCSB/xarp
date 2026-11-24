@@ -29,14 +29,12 @@ class Hands(BaseModel):
 
 
 class ControllerButtons(BaseModel):
-    """Held states for X/A, Y/B, thumbstick click, and the left Menu button."""
+    """Current held states: primary is X/A, secondary is Y/B (left/right)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     primary: bool = False
     secondary: bool = False
-    thumbstick_click: bool = False
-    menu: bool = False
 
 
 class Controller(BaseModel):
